@@ -31,10 +31,12 @@ button.ghost{background:transparent;color:var(--text);border:1px solid var(--lin
 .rnav{position:fixed;bottom:0;left:0;right:0;background:rgba(20,22,28,.96);border-top:1px solid var(--line);padding:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .hidden{display:none}.note{color:var(--muted);font-size:14px;line-height:1.6}
 a{color:var(--accent)}
+.pass{width:100%;max-width:260px;padding:12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:20px;letter-spacing:4px;text-align:center;margin:6px 0 10px}
+.err{color:#e07a6a;font-size:14px;min-height:20px}
 </style>
 </head>
 <body>
-<header><h1>📚 Novel Library</h1><div class="sub">Tap a title to read. Books live in this browser — import the EPUB once per device.</div></header>
+<header><h1>📚 Novel Library</h1><div class="sub">Tap a title to read.</div></header>
 <main>
   <section id="library"><div class="grid" id="grid"></div>
     <p class="note" style="margin-top:20px">Add a book: <label class="btn" style="display:inline-block;padding:8px 14px">Import EPUB<input type="file" id="importer" accept=".epub" class="hidden"></label></p>
@@ -53,7 +55,7 @@ a{color:var(--accent)}
 <script>
 // ---- Catalog: add new titles here ----
 const CATALOG=[
- {id:'overgeared',title:'Overgeared',author:'Park Saenal',cover:'overgeared-cover.jpg',chapters:2060,status:'EPUB ready to import',blurb:'Grid, the unluckiest player in Satisfy, stumbles into a legendary class and has to claw his way up from rock bottom.'},
+ {id:'overgeared',title:'Overgeared',author:'Park Saenal',cover:'overgeared-cover.jpg',chapters:2060,status:'🔒 Tap to unlock',bundle:'overgeared.enc',blurb:'Grid, the unluckiest player in Satisfy, stumbles into a legendary class and has to claw his way up from rock bottom.'},
  {id:'romelia',title:'Romelia War Chronicle',author:'Ryō Ariyama',cover:'',chapters:155,status:'Source blocks downloads — read at Penguin Squad',source:'https://penguin-squad.com/novels/romelia-war-chronicle',blurb:'Cast aside after defeating the Demon King, Countess Romelia raises her own army to save a kingdom still in ruins.'}
 ];
 // ---- IndexedDB for imported books ----
@@ -85,13 +87,39 @@ function openDetail(b,stored){
    <div class="detail" style="margin-top:16px">${b.cover?`<img src="${b.cover}" alt="">`:''}
    <div style="flex:1;min-width:220px"><h2 style="margin:0 0 4px">${b.title}</h2>
    <div class="note">${b.author} · ${b.chapters} chapters</div><p class="note">${b.blurb}</p>
-   ${stored?`<button class="btn" id="continueBtn">${progress[b.id]?'Continue chapter '+(progress[b.id].ch+1):'Start reading'}</button>`
+   ${stored?`<button class="btn" id="continueBtn">${progress[b.id]?'Continue chapter '+(progress[b.id].ch+1):'Start reading'}</button>
+       ${b.bundle?`<button class="ghost" id="lockBtn" style="margin-left:8px">🔒 Lock</button>`:''}`
+     :b.bundle?`<div id="unlockBox"><p class="note">Enter passcode to unlock.</p>
+       <input class="pass" id="passInput" type="password" inputmode="numeric" autocomplete="off" placeholder="••••"><br>
+       <button class="btn" id="unlockBtn">Unlock</button><div class="err" id="unlockErr"></div></div>`
      :`<p class="note">${b.status}.${b.source?` <a href="${b.source}" target="_blank" rel="noopener">Open source</a>`:''}</p>
        <label class="btn" style="display:inline-block">Import EPUB<input type="file" accept=".epub" class="hidden" id="detailImport"></label>`}
    </div></div>
    ${stored?`<input class="search" id="chSearch" placeholder="Jump to chapter # or search title…"><div class="chapters" id="chList"></div>`:''}`;
   show('detail');
   const imp=$('detailImport');if(imp)imp.onchange=e=>importEpub(e.target.files[0],b);
+  const lock=$('lockBtn');if(lock)lock.onclick=async()=>{await dbSet(b.id,null);localStorage.removeItem('nl-pass-'+b.id);current=null;openDetail(b,null)};
+  if(!stored&&b.bundle){
+    const saved=localStorage.getItem('nl-pass-'+b.id);
+    const tryUnlock=async pass=>{
+      const err=$('unlockErr'),btn=$('unlockBtn');
+      btn.disabled=true;btn.textContent='Unlocking…';err.textContent='';
+      try{
+        const book=await decryptBundle(b.bundle,pass);
+        localStorage.setItem('nl-pass-'+b.id,pass);
+        await dbSet(b.id,book);
+        openDetail(b,book);
+      }catch(e){
+        btn.disabled=false;btn.textContent='Unlock';
+        err.textContent='Wrong passcode — try again.';
+        localStorage.removeItem('nl-pass-'+b.id);
+      }
+    };
+    $('unlockBtn').onclick=()=>tryUnlock($('passInput').value.trim());
+    $('passInput').onkeydown=e=>{if(e.key==='Enter')tryUnlock(e.target.value.trim())};
+    if(saved){$('passInput').value=saved;tryUnlock(saved)}
+    else $('passInput').focus();
+  }
   if(stored){
     current={meta:b,chapters:stored.chapters};
     $('continueBtn').onclick=()=>openChapter(progress[b.id]?.ch||0);
@@ -151,6 +179,18 @@ async function importEpub(file,metaHint){
   openDetail(meta,{chapters});
 }
 $('importer').onchange=e=>importEpub(e.target.files[0],null);
+// ---- Encrypted bundle (AES-GCM, key from passcode via PBKDF2) ----
+async function decryptBundle(url,pass){
+  const buf=new Uint8Array(await (await fetch(url)).arrayBuffer());
+  const magic=new TextDecoder().decode(buf.slice(0,6));
+  if(magic!=='NLENC1')throw new Error('bad bundle');
+  const salt=buf.slice(6,22),iv=buf.slice(22,34),ct=buf.slice(34);
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const gz=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct); // throws on wrong passcode
+  const stream=new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return JSON.parse(await new Response(stream).text());
+}
 renderLibrary();
 </script>
 </body>
