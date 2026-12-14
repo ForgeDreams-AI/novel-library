@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Novel Library</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{--bg:#14161c;--card:#1e212b;--text:#e8e6e1;--muted:#9a978f;--accent:#e0a458;--line:#2c303e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif}
+header{padding:20px 16px 8px;max-width:900px;margin:auto}
+h1{margin:0;font-size:28px;letter-spacing:.5px} .sub{color:var(--muted);font-size:14px;margin-top:4px}
+main{max-width:900px;margin:auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.book{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;text-align:left;color:var(--text);padding:0;font-family:inherit}
+.book img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#262a38}
+.book .ph{width:100%;aspect-ratio:2/3;display:flex;align-items:center;justify-content:center;font-size:44px;background:linear-gradient(160deg,#2c3550,#1a1e2c);color:var(--accent)}
+.book .meta{padding:10px 12px}.book .t{font-weight:bold;font-size:16px;line-height:1.25}
+.book .a{color:var(--muted);font-size:13px;margin-top:2px}.book .p{color:var(--accent);font-size:13px;margin-top:6px}
+.bar{height:5px;background:var(--line);border-radius:3px;margin-top:6px}.bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+button.btn{background:var(--accent);color:#1a1408;border:0;border-radius:8px;padding:10px 16px;font-size:15px;font-weight:bold;cursor:pointer;font-family:inherit}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer;font-family:inherit}
+.detail{display:flex;gap:16px;flex-wrap:wrap}.detail img{width:140px;border-radius:10px}
+.chapters{margin-top:18px;border-top:1px solid var(--line)}
+.chapters button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);padding:11px 6px;font-size:15px;cursor:pointer;font-family:inherit}
+.chapters button.read{color:var(--muted)}
+.search{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:15px;margin-top:14px}
+#reader{max-width:720px;margin:auto;padding:16px 18px 90px;line-height:1.75}
+#reader h2{line-height:1.3}#reader p{margin:0 0 1em}
+.rnav{position:fixed;bottom:0;left:0;right:0;background:rgba(20,22,28,.96);border-top:1px solid var(--line);padding:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.hidden{display:none}.note{color:var(--muted);font-size:14px;line-height:1.6}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header><h1>📚 Novel Library</h1><div class="sub">Tap a title to read. Books live in this browser — import the EPUB once per device.</div></header>
+<main>
+  <section id="library"><div class="grid" id="grid"></div>
+    <p class="note" style="margin-top:20px">Add a book: <label class="btn" style="display:inline-block;padding:8px 14px">Import EPUB<input type="file" id="importer" accept=".epub" class="hidden"></label></p>
+  </section>
+  <section id="detail" class="hidden"></section>
+  <section id="readerWrap" class="hidden"><article id="reader"></article>
+    <div class="rnav">
+      <button class="ghost" id="prevCh">← Prev</button>
+      <button class="ghost" id="tocBtn">Chapters</button>
+      <button class="ghost" id="fontDown">A−</button>
+      <button class="ghost" id="fontUp">A+</button>
+      <button class="btn" id="nextCh">Next →</button>
+    </div>
+  </section>
+</main>
+<script>
+// ---- Catalog: add new titles here ----
+const CATALOG=[
+ {id:'overgeared',title:'Overgeared',author:'Park Saenal',cover:'overgeared-cover.jpg',chapters:2060,status:'EPUB ready to import',blurb:'Grid, the unluckiest player in Satisfy, stumbles into a legendary class and has to claw his way up from rock bottom.'},
+ {id:'romelia',title:'Romelia War Chronicle',author:'Ryō Ariyama',cover:'',chapters:155,status:'Source blocks downloads — read at Penguin Squad',source:'https://penguin-squad.com/novels/romelia-war-chronicle',blurb:'Cast aside after defeating the Demon King, Countess Romelia raises her own army to save a kingdom still in ruins.'}
+];
+// ---- IndexedDB for imported books ----
+const dbp=new Promise((res,rej)=>{const r=indexedDB.open('novel-library',1);r.onupgradeneeded=()=>r.result.createObjectStore('books');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function dbSet(k,v){const db=await dbp;return new Promise((res,rej)=>{const t=db.transaction('books','readwrite');t.objectStore('books').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function dbGet(k){const db=await dbp;return new Promise((res,rej)=>{const q=db.transaction('books').objectStore('books').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+const progress=JSON.parse(localStorage.getItem('nl-progress')||'{}');
+function saveProgress(){localStorage.setItem('nl-progress',JSON.stringify(progress))}
+let current=null; // {meta, chapters:[{title,html}]}
+const $=id=>document.getElementById(id);
+function show(id){['library','detail','readerWrap'].forEach(s=>$(s).classList.toggle('hidden',s!==id));window.scrollTo(0,0)}
+async function renderLibrary(){
+  const grid=$('grid');grid.innerHTML='';
+  for(const b of CATALOG){
+    const stored=await dbGet(b.id).catch(()=>null);
+    const p=progress[b.id];const pct=p&&stored?Math.round((p.ch+1)/stored.chapters.length*100):0;
+    const el=document.createElement('button');el.className='book';
+    el.innerHTML=(b.cover?`<img src="${b.cover}" alt="">`:`<div class="ph">📖</div>`)+
+      `<div class="meta"><div class="t">${b.title}</div><div class="a">${b.author} · ${b.chapters} chapters</div>`+
+      `<div class="p">${stored?(p?`Continue ch. ${p.ch+1} · ${pct}%`:'Ready to read'):b.status}</div>`+
+      (stored?`<div class="bar"><i style="width:${pct}%"></i></div>`:'')+`</div>`;
+    el.onclick=()=>openDetail(b,stored);
+    grid.appendChild(el);
+  }
+}
+function openDetail(b,stored){
+  const d=$('detail');
+  d.innerHTML=`<button class="ghost" onclick="show('library');renderLibrary()">← Library</button>
+   <div class="detail" style="margin-top:16px">${b.cover?`<img src="${b.cover}" alt="">`:''}
+   <div style="flex:1;min-width:220px"><h2 style="margin:0 0 4px">${b.title}</h2>
+   <div class="note">${b.author} · ${b.chapters} chapters</div><p class="note">${b.blurb}</p>
+   ${stored?`<button class="btn" id="continueBtn">${progress[b.id]?'Continue chapter '+(progress[b.id].ch+1):'Start reading'}</button>`
+     :`<p class="note">${b.status}.${b.source?` <a href="${b.source}" target="_blank" rel="noopener">Open source</a>`:''}</p>
+       <label class="btn" style="display:inline-block">Import EPUB<input type="file" accept=".epub" class="hidden" id="detailImport"></label>`}
+   </div></div>
+   ${stored?`<input class="search" id="chSearch" placeholder="Jump to chapter # or search title…"><div class="chapters" id="chList"></div>`:''}`;
+  show('detail');
+  const imp=$('detailImport');if(imp)imp.onchange=e=>importEpub(e.target.files[0],b);
+  if(stored){
+    current={meta:b,chapters:stored.chapters};
+    $('continueBtn').onclick=()=>openChapter(progress[b.id]?.ch||0);
+    const renderCh=(q='')=>{
+      const list=$('chList');list.innerHTML='';
+      stored.chapters.forEach((c,i)=>{
+        if(q&&!(String(i+1)===q||c.title.toLowerCase().includes(q.toLowerCase())))return;
+        const btn=document.createElement('button');
+        if(progress[b.id]&&i<progress[b.id].ch)btn.className='read';
+        btn.textContent=`${i+1}. ${c.title}`;btn.onclick=()=>openChapter(i);list.appendChild(btn);
+      });
+    };
+    renderCh();$('chSearch').oninput=e=>renderCh(e.target.value.trim());
+  }
+}
+let fontSize=+(localStorage.getItem('nl-font')||19);
+function openChapter(i){
+  if(!current||i<0||i>=current.chapters.length)return;
+  const c=current.chapters[i];
+  $('reader').style.fontSize=fontSize+'px';
+  $('reader').innerHTML=`<h2>${c.title}</h2>`+c.html;
+  progress[current.meta.id]={ch:i,at:Date.now()};saveProgress();
+  show('readerWrap');
+}
+$('prevCh').onclick=()=>openChapter((progress[current.meta.id]?.ch||0)-1);
+$('nextCh').onclick=()=>openChapter((progress[current.meta.id]?.ch||0)+1);
+$('tocBtn').onclick=async()=>openDetail(current.meta,await dbGet(current.meta.id));
+$('fontUp').onclick=()=>{fontSize=Math.min(26,fontSize+1);localStorage.setItem('nl-font',fontSize);$('reader').style.fontSize=fontSize+'px'};
+$('fontDown').onclick=()=>{fontSize=Math.max(15,fontSize-1);localStorage.setItem('nl-font',fontSize);$('reader').style.fontSize=fontSize+'px'};
+// ---- EPUB import ----
+async function importEpub(file,metaHint){
+  if(!file)return;
+  const zip=await JSZip.loadAsync(file);
+  const container=await zip.file('META-INF/container.xml').async('string');
+  const opfPath=container.match(/full-path="([^"]+)"/)[1];
+  const opfDir=opfPath.includes('/')?opfPath.slice(0,opfPath.lastIndexOf('/')+1):'';
+  const opf=await zip.file(opfPath).async('string');
+  const doc=new DOMParser().parseFromString(opf,'text/xml');
+  const title=doc.querySelector('metadata title')?.textContent||file.name.replace(/\.epub$/i,'');
+  const items={};doc.querySelectorAll('manifest item').forEach(it=>items[it.getAttribute('id')]=it.getAttribute('href'));
+  const chapters=[];
+  for(const ref of doc.querySelectorAll('spine itemref')){
+    const href=items[ref.getAttribute('idref')];if(!href)continue;
+    const f=zip.file(opfDir+decodeURIComponent(href))||zip.file(decodeURIComponent(href));
+    if(!f)continue;
+    const html=await f.async('string');
+    const d=new DOMParser().parseFromString(html,'text/html');
+    d.querySelectorAll('script,style,img,link').forEach(n=>n.remove());
+    const text=d.body.textContent.trim();if(text.length<200)continue;
+    const h=d.querySelector('h1,h2,h3')?.textContent.trim();
+    chapters.push({title:h||('Chapter '+(chapters.length+1)),html:d.body.innerHTML});
+  }
+  if(!chapters.length){alert('No readable chapters found in that EPUB.');return}
+  const meta=metaHint||CATALOG.find(b=>title.toLowerCase().includes(b.title.toLowerCase()))||{id:'book-'+Date.now(),title,author:'',chapters:chapters.length,status:'Imported',blurb:''};
+  if(!CATALOG.find(b=>b.id===meta.id))CATALOG.push(meta);
+  await dbSet(meta.id,{title,chapters});
+  openDetail(meta,{chapters});
+}
+$('importer').onchange=e=>importEpub(e.target.files[0],null);
+renderLibrary();
+</script>
+</body>
+</html>
