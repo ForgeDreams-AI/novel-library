@@ -33,6 +33,10 @@ button.ghost{background:transparent;color:var(--text);border:1px solid var(--lin
 a{color:var(--accent)}
 .pass{width:100%;max-width:260px;padding:12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:20px;letter-spacing:4px;text-align:center;margin:6px 0 10px}
 .err{color:#e07a6a;font-size:14px;min-height:20px}
+#reader.comic{max-width:760px;padding:0 0 90px}
+#reader.comic h2{padding:16px 18px 4px}
+#reader.comic img{width:100%;display:block;background:#222}
+.jumpnote{color:var(--accent);font-size:14px}
 </style>
 </head>
 <body>
@@ -56,7 +60,16 @@ a{color:var(--accent)}
 // ---- Catalog: add new titles here ----
 const CATALOG=[
  {id:'overgeared',title:'Overgeared',author:'Park Saenal',cover:'overgeared-cover.jpg',chapters:2060,status:'🔒 Tap to unlock',bundle:'overgeared.enc',blurb:'Grid, the unluckiest player in Satisfy, stumbles into a legendary class and has to claw his way up from rock bottom.'},
- {id:'romelia',title:'Romelia War Chronicle',author:'Ryō Ariyama',cover:'',chapters:155,status:'Source blocks downloads — read at Penguin Squad',source:'https://penguin-squad.com/novels/romelia-war-chronicle',blurb:'Cast aside after defeating the Demon King, Countess Romelia raises her own army to save a kingdom still in ruins.'}
+ {id:'romelia',title:'Romelia War Chronicle',author:'Ryō Ariyama',cover:'',chapters:155,status:'Source blocks downloads — read at Penguin Squad',source:'https://penguin-squad.com/novels/romelia-war-chronicle',blurb:'Cast aside after defeating the Demon King, Countess Romelia raises her own army to save a kingdom still in ruins.'},
+/*COMIC-CATALOG-START*/
+ {"id": "overgeared-manhwa", "type": "comic", "title": "Overgeared (Manhwa)", "author": "Team Argo · Park Saenal", "cover": "overgeared-manhwa-cover.jpg", "chapters": 27, "count": 27, "titles": ["Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5", "Chapter 6", "Chapter 7", "Chapter 8", "Chapter 9", "Chapter 10", "Chapter 11", "Chapter 12", "Chapter 13", "Chapter 14", "Chapter 15", "Chapter 16", "Chapter 17", "Chapter 18", "Chapter 19", "Chapter 20", "Chapter 21", "Chapter 22", "Chapter 23", "Chapter 24", "Chapter 25", "Chapter 26", "Chapter 27"], "ranges": [[0, 4, "bundles/overgeared-manhwa-r0.enc"], [5, 9, "bundles/overgeared-manhwa-r5.enc"], [10, 14, "bundles/overgeared-manhwa-r10.enc"], [15, 19, "bundles/overgeared-manhwa-r15.enc"], [20, 24, "bundles/overgeared-manhwa-r20.enc"], [25, 26, "bundles/overgeared-manhwa-r25.enc"]], "blurb": "Grid, the unluckiest player in Satisfy, stumbles into a legendary class — the full-color webtoon.", "jumpNote": "Anime S1 ends around manhwa ch. 75–82 — jump to chapter 76 or 83 to continue."},
+ {"id": "solo-leveling", "type": "comic", "title": "Solo Leveling (Manhwa)", "author": "Chugong · DUBU", "cover": "solo-leveling-cover.jpg", "chapters": 26, "count": 26, "titles": ["Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5", "Chapter 6", "Chapter 7", "Chapter 8", "Chapter 9", "Chapter 10", "Chapter 11", "Chapter 12", "Chapter 13", "Chapter 14", "Chapter 15", "Chapter 16", "Chapter 17", "Chapter 18", "Chapter 19", "Chapter 20", "Chapter 21", "Chapter 22", "Chapter 23", "Chapter 24", "Chapter 25", "Chapter 26"], "ranges": [[0, 4, "bundles/solo-leveling-r0.enc"], [5, 9, "bundles/solo-leveling-r5.enc"], [10, 14, "bundles/solo-leveling-r10.enc"], [15, 19, "bundles/solo-leveling-r15.enc"], [20, 24, "bundles/solo-leveling-r20.enc"], [25, 25, "bundles/solo-leveling-r25.enc"]], "blurb": "Sung Jinwoo, the weakest hunter, gains a system that lets him level up without limit."},
+ {"id": "romelia-manga", "type": "comic", "title": "Romelia War Chronicle (Manga)", "author": "Ryō Ariyama · Ryō Kamito", "cover": "romelia-manga-cover.jpg", "chapters": 10, "count": 10, "titles": ["1. A Girl Named Romélia", "2. Fortress Capture Starts", "3. First Campaign", "4. Young Man's Anguish", "5. Boundary Between Bravery and Recklessness, Part 1", "6. Boundary Between Bravery and Recklessness, Part 2", "7. Awakening", "8. Musical Chairs", "9. A Cold-Hearted Request", "10. Discussing the Future"], "ranges": [[0, 4, "bundles/romelia-manga-r0.enc"], [5, 9, "bundles/romelia-manga-r5.enc"]], "blurb": "Cast aside after defeating the Demon King, Countess Romelia raises her own army to save a kingdom still in ruins."},
+ {"id": "sentenced-hero", "type": "comic", "title": "Sentenced to Be a Hero (Manga)", "author": "Rocket Shoukai · Natsumi Inoue", "cover": "sentenced-hero-cover.jpg", "chapters": 9, "count": 9, "titles": ["Chapter 1", "2. The two that I forged the contract...", "Chapter 3", "Chapter 4", "Chapter 5", "Chapter 6", "Chapter 6.5", "Chapter 14", "Chapter 15"], "ranges": [[0, 4, "bundles/sentenced-hero-r0.enc"], [5, 8, "bundles/sentenced-hero-r5.enc"]], "blurb": "Heroism is a punishment for the worst criminals — die on the front lines, get revived, fight again."},
+ {"id": "shangri-la-frontier", "type": "comic", "title": "Shangri-La Frontier", "author": "Katarina · Ryosuke Fuji", "cover": "shangri-la-frontier-cover.jpg", "chapters": 45, "count": 45, "titles": ["Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5", "Chapter 6", "Chapter 7", "Chapter 8", "Chapter 9", "Chapter 10", "Chapter 11", "Chapter 12", "Chapter 13", "Chapter 14", "Chapter 15", "Chapter 16", "Chapter 17", "Chapter 18", "Chapter 19", "Chapter 20", "Chapter 21", "Chapter 22", "Chapter 23", "Chapter 24", "Chapter 25", "Chapter 26", "Chapter 27", "Chapter 28", "Chapter 29", "Chapter 30", "Chapter 31", "Chapter 32", "Chapter 33", "Chapter 34", "Chapter 35", "Chapter 36", "Chapter 37", "Chapter 38", "Chapter 39", "Chapter 40", "Chapter 41", "Chapter 42", "Chapter 43", "Chapter 44", "Chapter 45"], "ranges": [[0, 4, "bundles/shangri-la-frontier-r0.enc"], [5, 9, "bundles/shangri-la-frontier-r5.enc"], [10, 14, "bundles/shangri-la-frontier-r10.enc"], [15, 19, "bundles/shangri-la-frontier-r15.enc"], [20, 24, "bundles/shangri-la-frontier-r20.enc"], [25, 29, "bundles/shangri-la-frontier-r25.enc"], [30, 34, "bundles/shangri-la-frontier-r30.enc"], [35, 39, "bundles/shangri-la-frontier-r35.enc"], [40, 44, "bundles/shangri-la-frontier-r40.enc"]], "blurb": "A trash-game hunter takes on Shangri-La Frontier, the god-tier VR game with 30 million players."},
+ {"id": "darwins-game", "type": "comic", "title": "Darwin's Game", "author": "FLIPFLOPs", "cover": "darwins-game-cover.jpg", "chapters": 27, "count": 27, "titles": ["Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5", "Chapter 6", "Chapter 7", "Chapter 8", "Chapter 9", "Chapter 10", "Chapter 11", "Chapter 12", "Chapter 13", "Chapter 14", "Chapter 15", "Chapter 16", "Chapter 16.5", "Chapter 17", "Chapter 18", "Chapter 19", "Chapter 20", "Chapter 20.5", "Chapter 21", "Chapter 22", "Chapter 23", "Chapter 24", "Chapter 25"], "ranges": [[0, 4, "bundles/darwins-game-r0.enc"], [5, 9, "bundles/darwins-game-r5.enc"], [10, 14, "bundles/darwins-game-r10.enc"], [15, 19, "bundles/darwins-game-r15.enc"], [20, 24, "bundles/darwins-game-r20.enc"], [25, 26, "bundles/darwins-game-r25.enc"]], "blurb": "A mysterious mobile game drags Kaname into real-life battles where losing means death."},
+ {"id": "daemons-shadow-realm", "type": "comic", "title": "Daemons of the Shadow Realm", "author": "Hiromu Arakawa", "cover": "daemons-shadow-realm-cover.jpg", "chapters": 8, "count": 8, "titles": ["Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5", "Chapter 6", "Chapter 7", "Chapter 8"], "ranges": [[0, 3, "bundles/daemons-shadow-realm-r0.enc"], [4, 7, "bundles/daemons-shadow-realm-r4.enc"]], "blurb": "Twins Yuru and Asa, separated by day and night, and the daemons bound to them."}
+/*COMIC-CATALOG-END*/
 ];
 // ---- IndexedDB for imported books ----
 const dbp=new Promise((res,rej)=>{const r=indexedDB.open('novel-library',1);r.onupgradeneeded=()=>r.result.createObjectStore('books');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
@@ -70,14 +83,16 @@ function show(id){['library','detail','readerWrap'].forEach(s=>$(s).classList.to
 async function renderLibrary(){
   const grid=$('grid');grid.innerHTML='';
   for(const b of CATALOG){
-    const stored=await dbGet(b.id).catch(()=>null);
-    const p=progress[b.id];const pct=p&&stored?Math.round((p.ch+1)/stored.chapters.length*100):0;
+    const stored=b.type==='comic'?null:await dbGet(b.id).catch(()=>null);
+    const p=progress[b.id];
+    const total=b.type==='comic'?b.count:(stored?stored.chapters.length:0);
+    const pct=p&&total?Math.round((p.ch+1)/total*100):0;
     const el=document.createElement('button');el.className='book';
     el.innerHTML=(b.cover?`<img src="${b.cover}" alt="">`:`<div class="ph">📖</div>`)+
       `<div class="meta"><div class="t">${b.title}</div><div class="a">${b.author} · ${b.chapters} chapters</div>`+
-      `<div class="p">${stored?(p?`Continue ch. ${p.ch+1} · ${pct}%`:'Ready to read'):b.status}</div>`+
-      (stored?`<div class="bar"><i style="width:${pct}%"></i></div>`:'')+`</div>`;
-    el.onclick=()=>openDetail(b,stored);
+      `<div class="p">${p?`Continue ch. ${p.ch+1} · ${pct}%`:(stored||b.type==='comic'?'🔒 Tap to unlock':b.status)}</div>`+
+      (p?`<div class="bar"><i style="width:${pct}%"></i></div>`:'')+`</div>`;
+    el.onclick=()=>b.type==='comic'?openComicDetail(b):openDetail(b,stored);
     grid.appendChild(el);
   }
 }
@@ -106,7 +121,7 @@ function openDetail(b,stored){
       btn.disabled=true;btn.textContent='Unlocking…';err.textContent='';
       try{
         const book=await decryptBundle(b.bundle,pass);
-        localStorage.setItem('nl-pass-'+b.id,pass);
+        localStorage.setItem('nl-pass-'+b.id,pass);localStorage.setItem('nl-pass',pass);
         await dbSet(b.id,book);
         openDetail(b,book);
       }catch(e){
@@ -137,6 +152,7 @@ function openDetail(b,stored){
 }
 let fontSize=+(localStorage.getItem('nl-font')||19);
 function openChapter(i){
+  currentComic=null;$('reader').classList.remove('comic');
   if(!current||i<0||i>=current.chapters.length)return;
   const c=current.chapters[i];
   $('reader').style.fontSize=fontSize+'px';
@@ -144,11 +160,80 @@ function openChapter(i){
   progress[current.meta.id]={ch:i,at:Date.now()};saveProgress();
   show('readerWrap');
 }
-$('prevCh').onclick=()=>openChapter((progress[current.meta.id]?.ch||0)-1);
-$('nextCh').onclick=()=>openChapter((progress[current.meta.id]?.ch||0)+1);
-$('tocBtn').onclick=async()=>openDetail(current.meta,await dbGet(current.meta.id));
+$('prevCh').onclick=()=>currentComic?openComicChapter(currentComic.idx-1):openChapter((progress[current.meta.id]?.ch||0)-1);
+$('nextCh').onclick=()=>currentComic?openComicChapter(currentComic.idx+1):openChapter((progress[current.meta.id]?.ch||0)+1);
+$('tocBtn').onclick=async()=>currentComic?openComicDetail(currentComic.meta):openDetail(current.meta,await dbGet(current.meta.id));
 $('fontUp').onclick=()=>{fontSize=Math.min(26,fontSize+1);localStorage.setItem('nl-font',fontSize);$('reader').style.fontSize=fontSize+'px'};
 $('fontDown').onclick=()=>{fontSize=Math.max(15,fontSize-1);localStorage.setItem('nl-font',fontSize);$('reader').style.fontSize=fontSize+'px'};
+// ---- Comics (manga/manhwa): encrypted range bundles, fetched on demand ----
+let currentComic=null;const rangeCache={};
+function savedPass(){return localStorage.getItem('nl-pass')||localStorage.getItem('nl-pass-overgeared')||''}
+async function decryptRange(url,pass){
+  const buf=new Uint8Array(await (await fetch(url)).arrayBuffer());
+  if(new TextDecoder().decode(buf.slice(0,6))!=='NLENC2')throw new Error('bad bundle');
+  const salt=buf.slice(6,22),iv=buf.slice(22,34),ct=buf.slice(34);
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct));
+  const hlen=new DataView(plain.buffer).getUint32(0);
+  const header=JSON.parse(new TextDecoder().decode(plain.slice(4,4+hlen)));
+  const body=plain.slice(4+hlen);
+  return header.chapters.map(ch=>({num:ch.num,title:ch.title,
+    urls:ch.pages.map(([o,l])=>URL.createObjectURL(new Blob([body.slice(o,o+l)],{type:'image/webp'})))}));
+}
+function openComicDetail(b){
+  const pass=savedPass();const d=$('detail');
+  d.innerHTML=`<button class="ghost" onclick="show('library');renderLibrary()">← Library</button>
+   <div class="detail" style="margin-top:16px">${b.cover?`<img src="${b.cover}" alt="">`:''}
+   <div style="flex:1;min-width:220px"><h2 style="margin:0 0 4px">${b.title}</h2>
+   <div class="note">${b.author} · ${b.chapters} chapters</div><p class="note">${b.blurb}</p>
+   ${b.jumpNote?`<p class="jumpnote">${b.jumpNote}</p>`:''}
+   ${pass?`<button class="btn" id="continueBtn">${progress[b.id]?'Continue chapter '+(progress[b.id].ch+1):'Start reading'}</button>`
+     :`<div><p class="note">Enter passcode to unlock.</p>
+       <input class="pass" id="passInput" type="password" inputmode="numeric" autocomplete="off" placeholder="••••"><br>
+       <button class="btn" id="unlockBtn">Unlock</button><div class="err" id="unlockErr"></div></div>`}
+   </div></div>
+   ${pass?`<input class="search" id="chSearch" placeholder="Jump to chapter # or search title…"><div class="chapters" id="chList"></div>`:''}`;
+  show('detail');
+  if(!pass){
+    const tryUnlock=async p=>{
+      const err=$('unlockErr'),btn=$('unlockBtn');btn.disabled=true;btn.textContent='Unlocking…';err.textContent='';
+      try{await decryptBundle(`bundles/${b.id}-verify.enc`,p);localStorage.setItem('nl-pass',p);openComicDetail(b)}
+      catch(e){btn.disabled=false;btn.textContent='Unlock';err.textContent='Wrong passcode — try again.'}
+    };
+    $('unlockBtn').onclick=()=>tryUnlock($('passInput').value.trim());
+    $('passInput').onkeydown=e=>{if(e.key==='Enter')tryUnlock(e.target.value.trim())};
+    $('passInput').focus();return;
+  }
+  currentComic={meta:b,idx:progress[b.id]?.ch||0};
+  $('continueBtn').onclick=()=>openComicChapter(progress[b.id]?.ch||0);
+  const renderCh=(q='')=>{
+    const list=$('chList');list.innerHTML='';
+    b.titles.forEach((t,i)=>{
+      if(q&&!(String(i+1)===q||t.toLowerCase().includes(q.toLowerCase())))return;
+      const btn=document.createElement('button');
+      if(progress[b.id]&&i<progress[b.id].ch)btn.className='read';
+      btn.textContent=t;btn.onclick=()=>openComicChapter(i);list.appendChild(btn);
+    });
+  };
+  renderCh();$('chSearch').oninput=e=>renderCh(e.target.value.trim());
+}
+async function openComicChapter(i){
+  const b=currentComic?.meta;if(!b||i<0||i>=b.count)return;
+  const range=b.ranges.find(r=>i>=r[0]&&i<=r[1]);if(!range)return;
+  $('reader').classList.add('comic');
+  $('reader').innerHTML=`<h2>${b.titles[i]}</h2><p class="note" style="padding:0 18px">Loading…</p>`;
+  show('readerWrap');
+  try{
+    if(!rangeCache[range[2]])rangeCache[range[2]]=await decryptRange(range[2],savedPass());
+    const ch=rangeCache[range[2]][i-range[0]];
+    currentComic.idx=i;
+    $('reader').innerHTML=`<h2>${b.titles[i]}</h2>`+ch.urls.map(u=>`<img src="${u}" alt="" loading="lazy">`).join('');
+    progress[b.id]={ch:i,at:Date.now()};saveProgress();window.scrollTo(0,0);
+  }catch(e){
+    $('reader').innerHTML=`<h2>${b.titles[i]}</h2><p class="note" style="padding:0 18px">Couldn't unlock this chapter — check passcode / connection and retry.</p>`;
+  }
+}
 // ---- EPUB import ----
 async function importEpub(file,metaHint){
   if(!file)return;
