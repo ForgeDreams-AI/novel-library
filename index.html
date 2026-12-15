@@ -37,12 +37,24 @@ a{color:var(--accent)}
 #reader.comic h2{padding:16px 18px 4px}
 #reader.comic img{width:100%;display:block;background:#222}
 .jumpnote{color:var(--accent);font-size:14px}
+#savedPlace{margin-bottom:16px}
+#savedPlace button{width:100%;text-align:left;background:var(--card);border:1px solid var(--accent);border-radius:12px;color:var(--text);padding:14px 16px;cursor:pointer;font-family:inherit;font-size:16px}
+#savedPlace .sp-t{color:var(--accent);font-weight:bold}
+#savedPlace .sp-s{color:var(--muted);font-size:13px;margin-top:2px}
+#audioBar.hidden{display:none}
+#audioBar{position:fixed;left:0;right:0;bottom:58px;background:rgba(30,33,43,.98);border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center;max-width:900px;margin:auto;z-index:5}
+#audioBar input[type=range]{flex:1;accent-color:var(--accent);min-width:60px}
+#audioBar select{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px;font-family:inherit}
+#audioTime{color:var(--muted);font-size:13px;white-space:nowrap}
+#audioStatus{color:var(--muted);font-size:14px;flex:1}
+@media(max-width:640px){#audioBar{bottom:112px}}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:130px;background:var(--accent);color:#1a1408;font-weight:bold;border-radius:10px;padding:10px 18px;z-index:9;box-shadow:0 4px 18px rgba(0,0,0,.5)}
 </style>
 </head>
 <body>
 <header><h1>📚 Novel Library</h1><div class="sub">Tap a title to read.</div></header>
 <main>
-  <section id="library"><div class="grid" id="grid"></div>
+  <section id="library"><div id="savedPlace" class="hidden"></div><div class="grid" id="grid"></div>
     <p class="note" style="margin-top:20px">Add a book: <label class="btn" style="display:inline-block;padding:8px 14px">Import EPUB<input type="file" id="importer" accept=".epub" class="hidden"></label></p>
   </section>
   <section id="detail" class="hidden"></section>
@@ -52,14 +64,26 @@ a{color:var(--accent)}
       <button class="ghost" id="tocBtn">Chapters</button>
       <button class="ghost" id="fontDown">A−</button>
       <button class="ghost" id="fontUp">A+</button>
+      <button class="ghost" id="savePlaceBtn">🔖 Save place</button>
+      <button class="ghost" id="listenBtn">🎧 Listen</button>
       <button class="btn" id="nextCh">Next →</button>
     </div>
   </section>
 </main>
+<div id="audioBar" class="hidden">
+  <button class="btn" id="audioPlay" style="padding:8px 14px">▶</button>
+  <span id="audioStatus">Audio</span>
+  <input type="range" id="audioSeek" min="0" max="1000" value="0" class="hidden">
+  <span id="audioTime" class="hidden">0:00 / 0:00</span>
+  <select id="audioSpeed" title="Speed"><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>2</option></select>
+  <button class="ghost" id="audioClose" style="padding:7px 10px">✕</button>
+</div>
+<audio id="audioEl" preload="metadata"></audio>
+<div id="toast" class="hidden"></div>
 <script>
 // ---- Catalog: add new titles here ----
 const CATALOG=[
- {id:'overgeared',title:'Overgeared',author:'Park Saenal',cover:'overgeared-cover.jpg',chapters:2060,status:'🔒 Tap to unlock',bundle:'overgeared.enc',blurb:'Grid, the unluckiest player in Satisfy, stumbles into a legendary class and has to claw his way up from rock bottom.'},
+ {id:'overgeared',title:'Overgeared',author:'Park Saenal',cover:'overgeared-cover.jpg',chapters:2060,status:'🔒 Tap to unlock',bundle:'overgeared.enc',audio:{voice:'Japanese earnest',ranges:[]},blurb:'Grid, the unluckiest player in Satisfy, stumbles into a legendary class and has to claw his way up from rock bottom.'},
  {id:'romelia',title:'Romelia War Chronicle',author:'Ryō Ariyama',cover:'',chapters:155,status:'Source blocks downloads — read at Penguin Squad',source:'https://penguin-squad.com/novels/romelia-war-chronicle',blurb:'Cast aside after defeating the Demon King, Countess Romelia raises her own army to save a kingdom still in ruins.'},
 /*COMIC-CATALOG-START*/
  {"id": "overgeared-manhwa", "type": "comic", "title": "Overgeared (Manhwa)", "author": "Team Argo · Park Saenal", "cover": "overgeared-manhwa-cover.jpg", "chapters": 53, "count": 53, "titles": ["Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5", "Chapter 6", "Chapter 7", "Chapter 8", "Chapter 9", "Chapter 10", "Chapter 11", "Chapter 12", "Chapter 13", "Chapter 14", "Chapter 15", "Chapter 16", "Chapter 17", "Chapter 18", "Chapter 19", "Chapter 20", "Chapter 21", "Chapter 22", "Chapter 23", "Chapter 24", "Chapter 25", "Chapter 26", "Chapter 27", "Chapter 28", "Chapter 29", "Chapter 30", "Chapter 31", "Chapter 32", "Chapter 33", "Chapter 34", "Chapter 35", "Chapter 36", "Chapter 37", "Chapter 38", "Chapter 39", "Chapter 40", "Chapter 41", "Chapter 42", "Chapter 43", "Chapter 44", "Chapter 45", "Chapter 46", "Chapter 47", "Chapter 48", "Chapter 49", "Chapter 50", "Chapter 51", "Chapter 52", "Chapter 53"], "ranges": [[0, 4, "bundles/overgeared-manhwa-r0.enc"], [5, 9, "bundles/overgeared-manhwa-r5.enc"], [10, 14, "bundles/overgeared-manhwa-r10.enc"], [15, 19, "bundles/overgeared-manhwa-r15.enc"], [20, 24, "bundles/overgeared-manhwa-r20.enc"], [25, 29, "bundles/overgeared-manhwa-r25.enc"], [30, 34, "bundles/overgeared-manhwa-r30.enc"], [35, 39, "bundles/overgeared-manhwa-r35.enc"], [40, 44, "bundles/overgeared-manhwa-r40.enc"], [45, 49, "bundles/overgeared-manhwa-r45.enc"], [50, 52, "bundles/overgeared-manhwa-r50.enc"]], "blurb": "Grid, the unluckiest player in Satisfy, stumbles into a legendary class — the full-color webtoon.", "jumpNote": "Anime S1 ends around manhwa ch. 75–82 — jump to chapter 76 or 83 to continue."},
@@ -81,6 +105,7 @@ let current=null; // {meta, chapters:[{title,html}]}
 const $=id=>document.getElementById(id);
 function show(id){['library','detail','readerWrap'].forEach(s=>$(s).classList.toggle('hidden',s!==id));window.scrollTo(0,0)}
 async function renderLibrary(){
+  renderSavedPlace();
   const grid=$('grid');grid.innerHTML='';
   for(const b of CATALOG){
     const stored=b.type==='comic'?null:await dbGet(b.id).catch(()=>null);
@@ -144,21 +169,22 @@ function openDetail(b,stored){
         if(q&&!(String(i+1)===q||c.title.toLowerCase().includes(q.toLowerCase())))return;
         const btn=document.createElement('button');
         if(progress[b.id]&&i<progress[b.id].ch)btn.className='read';
-        btn.textContent=`${i+1}. ${c.title}`;btn.onclick=()=>openChapter(i);list.appendChild(btn);
+        btn.textContent=`${i+1}. ${c.title}`+(hasAudio(b,i)?' 🎧':'');btn.onclick=()=>openChapter(i);list.appendChild(btn);
       });
     };
     renderCh();$('chSearch').oninput=e=>renderCh(e.target.value.trim());
   }
 }
 let fontSize=+(localStorage.getItem('nl-font')||19);
-function openChapter(i){
+function openChapter(i,restoreFrac){
   currentComic=null;$('reader').classList.remove('comic');
   if(!current||i<0||i>=current.chapters.length)return;
   const c=current.chapters[i];
   $('reader').style.fontSize=fontSize+'px';
   $('reader').innerHTML=`<h2>${c.title}</h2>`+c.html;
   progress[current.meta.id]={ch:i,at:Date.now()};saveProgress();
-  show('readerWrap');
+  show('readerWrap');refreshListenBtn();
+  if(restoreFrac)requestAnimationFrame(()=>window.scrollTo(0,restoreFrac*(document.body.scrollHeight-innerHeight)));
 }
 $('prevCh').onclick=()=>currentComic?openComicChapter(currentComic.idx-1):openChapter((progress[current.meta.id]?.ch||0)-1);
 $('nextCh').onclick=()=>currentComic?openComicChapter(currentComic.idx+1):openChapter((progress[current.meta.id]?.ch||0)+1);
@@ -168,7 +194,7 @@ $('fontDown').onclick=()=>{fontSize=Math.max(15,fontSize-1);localStorage.setItem
 // ---- Comics (manga/manhwa): encrypted range bundles, fetched on demand ----
 let currentComic=null;const rangeCache={};
 function savedPass(){return localStorage.getItem('nl-pass')||localStorage.getItem('nl-pass-overgeared')||''}
-async function decryptRange(url,pass){
+async function decryptRange(url,pass,mime){
   const buf=new Uint8Array(await (await fetch(url)).arrayBuffer());
   if(new TextDecoder().decode(buf.slice(0,6))!=='NLENC2')throw new Error('bad bundle');
   const salt=buf.slice(6,22),iv=buf.slice(22,34),ct=buf.slice(34);
@@ -179,7 +205,7 @@ async function decryptRange(url,pass){
   const header=JSON.parse(new TextDecoder().decode(plain.slice(4,4+hlen)));
   const body=plain.slice(4+hlen);
   return header.chapters.map(ch=>({num:ch.num,title:ch.title,
-    urls:ch.pages.map(([o,l])=>URL.createObjectURL(new Blob([body.slice(o,o+l)],{type:'image/webp'})))}));
+    urls:ch.pages.map(([o,l])=>URL.createObjectURL(new Blob([body.slice(o,o+l)],{type:mime||'image/webp'})))}));
 }
 function openComicDetail(b){
   const pass=savedPass();const d=$('detail');
@@ -229,7 +255,7 @@ async function openComicChapter(i){
     const ch=rangeCache[range[2]][i-range[0]];
     currentComic.idx=i;
     $('reader').innerHTML=`<h2>${b.titles[i]}</h2>`+ch.urls.map(u=>`<img src="${u}" alt="" loading="lazy">`).join('');
-    progress[b.id]={ch:i,at:Date.now()};saveProgress();window.scrollTo(0,0);
+    progress[b.id]={ch:i,at:Date.now()};saveProgress();window.scrollTo(0,0);refreshListenBtn();
   }catch(e){
     $('reader').innerHTML=`<h2>${b.titles[i]}</h2><p class="note" style="padding:0 18px">Couldn't unlock this chapter — check passcode / connection and retry.</p>`;
   }
@@ -276,6 +302,101 @@ async function decryptBundle(url,pass){
   const stream=new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'));
   return JSON.parse(await new Response(stream).text());
 }
+
+// ---- Save My Place ----
+function savedPlace(){try{return JSON.parse(localStorage.getItem('nl-saved-place')||'null')}catch(e){return null}}
+let toastTimer=null;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),2600)}
+$('savePlaceBtn').onclick=()=>{
+  let place=null;
+  const frac=document.body.scrollHeight>innerHeight?scrollY/(document.body.scrollHeight-innerHeight):0;
+  if(currentComic){const b=currentComic.meta,i=currentComic.idx;
+    place={id:b.id,title:b.title,ch:i,chapterTitle:b.titles[i],frac,at:Date.now()};}
+  else if(current){const i=progress[current.meta.id]?.ch||0;
+    place={id:current.meta.id,title:current.meta.title,ch:i,chapterTitle:current.chapters[i]?.title||('Chapter '+(i+1)),frac,at:Date.now()};}
+  if(!place)return;
+  localStorage.setItem('nl-saved-place',JSON.stringify(place));
+  const btn=$('savePlaceBtn');btn.textContent='✓ Saved';
+  setTimeout(()=>btn.textContent='🔖 Save place',2000);
+  toast(`🔖 Saved — ${place.title}, ${place.chapterTitle}`);
+};
+function renderSavedPlace(){
+  const sp=savedPlace(),box=$('savedPlace');
+  if(!sp){box.classList.add('hidden');box.innerHTML='';return}
+  box.classList.remove('hidden');
+  box.innerHTML=`<button id="savedPlaceBtn"><div class="sp-t">📌 Continue from saved place</div>
+    <div>${sp.title} — ${sp.chapterTitle}</div>
+    <div class="sp-s">Saved ${new Date(sp.at).toLocaleDateString()} · tap to jump straight back</div></button>`;
+  $('savedPlaceBtn').onclick=async()=>{
+    const b=CATALOG.find(x=>x.id===sp.id);if(!b)return;
+    if(b.type==='comic'){currentComic={meta:b,idx:sp.ch};await openComicChapter(sp.ch);
+      requestAnimationFrame(()=>window.scrollTo(0,(sp.frac||0)*(document.body.scrollHeight-innerHeight)));return}
+    const stored=await dbGet(b.id).catch(()=>null);
+    if(stored){current={meta:b,chapters:stored.chapters};openChapter(sp.ch,sp.frac||0)}
+    else{openDetail(b,null);toast('Unlock the book, then tap Continue')}
+  };
+}
+// ---- Audiobook player (encrypted NLENC2 audio ranges, same passcode) ----
+function audioRange(b,i){return b?.audio?.ranges?.find(r=>i>=r[0]&&i<=r[1])||null}
+function hasAudio(b,i){return !!audioRange(b,i)}
+const audioEl=$('audioEl');let audioState={id:null,ch:-1,url:null};
+function fmtTime(s){if(!isFinite(s))return '0:00';s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function refreshListenBtn(){
+  const b=currentComic?null:current?.meta, i=b?(progress[b.id]?.ch||0):-1;
+  $('listenBtn').textContent=b&&hasAudio(b,i)?'🎧 Listen':'🎧 Listen';
+  if(!$('audioBar').classList.contains('hidden')&&audioState.ch!==i)showAudioComing(b,i);
+}
+function showAudioComing(b,i){
+  $('audioBar').classList.remove('hidden');
+  $('audioPlay').classList.add('hidden');$('audioSeek').classList.add('hidden');$('audioTime').classList.add('hidden');
+  $('audioStatus').textContent=b?.audio?`🎧 Audio coming for chapter ${i+1} — narrator: ${b.audio.voice}`:'🎧 Audio coming for this title';
+}
+async function loadChapterAudio(autoplay){
+  const b=current?.meta;if(!b)return;
+  const i=progress[b.id]?.ch||0,range=audioRange(b,i);
+  $('audioBar').classList.remove('hidden');
+  if(!range){showAudioComing(b,i);return}
+  if(audioState.id===b.id&&audioState.ch===i&&audioEl.src){
+    $('audioPlay').classList.remove('hidden');$('audioSeek').classList.remove('hidden');$('audioTime').classList.remove('hidden');
+    if(autoplay)audioEl.play();return;
+  }
+  $('audioStatus').textContent='Loading audio…';
+  $('audioPlay').classList.add('hidden');
+  try{
+    const cacheKey='audio:'+range[2];
+    if(!rangeCache[cacheKey])rangeCache[cacheKey]=await decryptRange(range[2],savedPass(),'audio/mpeg');
+    const ch=rangeCache[cacheKey][i-range[0]];
+    if(audioState.url)URL.revokeObjectURL(audioState.url);
+    audioState={id:b.id,ch:i,url:ch.urls[0]};
+    audioEl.src=ch.urls[0];audioEl.playbackRate=+$('audioSpeed').value;
+    $('audioStatus').textContent=`🎧 ${current.chapters[i]?.title||('Chapter '+(i+1))}`;
+    $('audioPlay').classList.remove('hidden');$('audioSeek').classList.remove('hidden');$('audioTime').classList.remove('hidden');
+    if(autoplay)audioEl.play();
+  }catch(e){$('audioStatus').textContent="Couldn't load audio — check passcode / connection."}
+}
+$('listenBtn').onclick=()=>{
+  if(currentComic){$('audioBar').classList.remove('hidden');$('audioPlay').classList.add('hidden');
+    $('audioSeek').classList.add('hidden');$('audioTime').classList.add('hidden');
+    $('audioStatus').textContent='🎧 Audio is for novels — manga/manhwa coming later';return}
+  if(!audioEl.paused&&audioState.ch===(progress[current.meta.id]?.ch||0)){$('audioBar').classList.remove('hidden');return}
+  loadChapterAudio(true);
+};
+$('audioPlay').onclick=()=>audioEl.paused?audioEl.play():audioEl.pause();
+audioEl.onplay=()=>$('audioPlay').textContent='⏸';
+audioEl.onpause=()=>$('audioPlay').textContent='▶';
+audioEl.ontimeupdate=()=>{if(audioEl.duration){$('audioSeek').value=Math.round(audioEl.currentTime/audioEl.duration*1000);
+  $('audioTime').textContent=fmtTime(audioEl.currentTime)+' / '+fmtTime(audioEl.duration)}};
+$('audioSeek').oninput=e=>{if(audioEl.duration)audioEl.currentTime=e.target.value/1000*audioEl.duration};
+$('audioSpeed').value=localStorage.getItem('nl-audio-speed')||'1';
+$('audioSpeed').onchange=e=>{audioEl.playbackRate=+e.target.value;localStorage.setItem('nl-audio-speed',e.target.value)};
+$('audioClose').onclick=()=>{audioEl.pause();$('audioBar').classList.add('hidden')};
+audioEl.onended=()=>{
+  const b=current?.meta;if(!b)return;
+  const next=audioState.ch+1;
+  if(next<current.chapters.length&&hasAudio(b,next)){openChapter(next);loadChapterAudio(true)}
+  else toast('🎧 End of available audio');
+};
+
 renderLibrary();
 </script>
 </body>
